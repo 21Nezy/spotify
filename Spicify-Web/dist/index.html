@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#121212"><meta name="description" content="Ton lecteur de musique, en ligne et hors ligne.">
+  <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./spicify-black-192.png"><link rel="apple-touch-icon" href="./spicify-black-180.png">
+  <link rel="stylesheet" href="./style.css?v=43"><script src="./app.js?v=45" defer></script><script src="./playlist-tools.js?v=6" defer></script><script src="./mini-player.js?v=4" defer></script><script src="./playlist-import.js?v=1" defer></script><script src="./listening-recap.js?v=2" defer></script><script src="./sound-preferences.js?v=5" defer></script><script src="./lyrics.js?v=8" defer></script><title>Spicify</title>
+</head>
+<body>
+<header class="top">
+  <div class="top-start">
+    <button id="install" class="install" aria-controls="guide" aria-expanded="false"><span aria-hidden="true">↓</span> Installer l’appli</button>
+    <a class="brand" href="./" aria-label="Spicify, accueil"><img src="./spicify-black-192.png" alt=""> <span>Spicify</span></a>
+  </div>
+  <input id="search" type="search" aria-label="Rechercher un titre ou un artiste" placeholder="Rechercher un titre ou un artiste">
+<button id="settings" class="settings-button">⚙ Paramètres</button></header>
+<main class="workspace">
+  <aside class="panel side" id="library-panel">
+    <div class="side-heading"><h2>Bibliothèque</h2><label class="import-button" for="files" aria-label="Importer des morceaux" title="Importer des morceaux">＋</label></div>
+    <nav aria-label="Bibliothèque">
+      <button data-view="home" aria-pressed="true"><span>⌂</span>Accueil</button>
+      <button id="surprise"><span aria-hidden="true">✦</span>Surprise</button>
+      <button data-view="all" aria-pressed="false"><span>◈</span>Titres</button>
+      <button data-view="favorites" aria-pressed="false"><span>♡</span>Favoris</button>
+      <button data-view="local" aria-pressed="false"><span>↓</span>Sur cet appareil</button>
+      <button data-view="history"><span>◷</span>Historique</button>
+      <button id="open-recap"><span aria-hidden="true">▥</span>Récap d’écoute</button>
+      <button data-view="online" aria-pressed="false"><span>♫</span>En ligne</button>
+    </nav><div class="playlist-head"><h2>Playlists</h2><button id="new-playlist" aria-label="Créer une playlist">＋</button></div><button id="import-playlists">Importer une playlist</button><div id="playlists"></div>
+  </aside>
+  <section class="panel collection" aria-labelledby="collection-title">
+    <div class="collection-head">
+      <div><div class="panel-switches"><button type="button" id="toggle-library" aria-controls="library-panel" aria-expanded="true">Bibliothèque</button><button type="button" id="toggle-now" aria-controls="now-panel" aria-expanded="true">En cours</button></div><h1 id="collection-title" tabindex="-1">Accueil</h1><p id="count">0 titre</p><button id="play-mix" class="import-button" hidden>▶ Lire le mix</button> <button type="button" id="save-mix" class="import-button" hidden>Enregistrer le mix</button></div>
+      <label class="import-button" for="files">＋ Importer</label>
+      <input id="files" class="visually-hidden" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac" multiple aria-label="Importer des fichiers audio">
+    </div>
+    <div class="v5-tools"><label>Trier <select id="sort"><option value="default">Ordre de la collection</option><option value="title">Titre</option><option value="artist">Artiste</option><option value="album">Album</option><option value="duration">Durée</option></select></label><button id="rename-list" hidden>Renommer</button><button id="delete-list" hidden>Supprimer la playlist</button><button id="queue-open">File d’attente</button><button id="fullscreen">Plein écran</button><button id="mini-player" aria-pressed="false">Mini lecteur</button></div>
+    <div id="playlist-tools" class="v5-tools" hidden>
+      <img id="playlist-cover" alt="Pochette de la playlist" hidden>
+      <label id="playlist-cover-label" class="import-button">Choisir une pochette<input id="playlist-cover-file" class="visually-hidden" type="file" accept="image/*"></label>
+      <button id="playlist-cover-remove" hidden>Retirer la pochette</button>
+      <button id="playlist-bulk">Ajouter des titres</button>
+      <button id="playlist-pin" type="button" aria-pressed="false">Épingler à l’accueil</button>
+    </div>
+    <p id="playlist-reorder-hint" hidden></p>
+    <section id="highlights" class="highlights" aria-labelledby="highlights-title">
+      <div id="resume-card" hidden></div>
+      <section id="home-pinned" class="home-playlists" hidden><h2>Playlists épinglées</h2><div class="home-playlist-cards"></div></section>
+      <section id="home-recent" class="home-playlists" hidden><h2>Playlists écoutées récemment</h2><div class="home-playlist-cards"></div></section>
+      <h2 id="highlights-title">Tes mixes</h2><div id="cards" class="cards"></div>
+    </section>
+    <div class="column-head" aria-hidden="true"><span>#</span><span>Titre et artiste</span><span>Album · durée</span><span></span></div>
+    <ul id="tracks"></ul>
+  </section>
+  <aside class="panel now" id="now-panel" aria-labelledby="now-heading">
+    <div class="install-heading"><h2 id="now-heading">En cours de lecture</h2><button id="close-now" type="button" aria-label="Réduire le panneau de droite">−</button></div>
+    <img src="./spicify-black-512.png" alt="" class="cover">
+    <strong id="now-title">Choisis un morceau</strong><p id="now-artist">Il s’affichera ici.</p>
+    <div id="lyrics-sidebar"></div>
+    <button id="now-playlist" class="playlist-choice" type="button" hidden><img alt=""><span></span></button>
+  </aside>
+  <aside id="guide" class="panel install-panel" aria-labelledby="install-title" hidden>
+    <div class="install-heading"><h2 id="install-title">Installer Spicify</h2><button id="close-guide" aria-label="Fermer le panneau">×</button></div>
+    <img class="install-art" src="./spicify-black-512.png" alt="">
+    <button id="confirm-install" class="import-button" hidden>Installer l’app web</button>
+    <div id="install-help">
+      <p><strong>Sur iPhone, plus tard</strong></p>
+      <ol><li>L’accès iPhone requiert un hébergement privé ultérieur. Le serveur actuel ne fonctionne que sur ce PC.</li><li>Touche <strong>Partager</strong>, puis <strong>Sur l’écran d’accueil</strong>.</li><li>Active <strong>Ouvrir comme app web</strong> si l’option apparaît, puis touche <strong>Ajouter</strong>.</li></ol>
+      <p><strong>Sur ordinateur ou Android</strong></p>
+      <p>Utilise l’option d’installation du navigateur si elle est proposée.</p>
+    </div>
+    <p>Depuis l’icône, importe tes morceaux pour les écouter hors ligne.</p>
+  </aside>
+  <div id="resize-library" class="panel-resizer" role="separator" aria-orientation="vertical" aria-label="Largeur de la bibliothèque" aria-controls="library-panel" tabindex="0"></div>
+  <div id="resize-now" class="panel-resizer" role="separator" aria-orientation="vertical" aria-label="Largeur du panneau en cours" aria-controls="now-panel" tabindex="0"></div>
+</main>
+<p id="notice" role="status" popover="manual"></p>
+<footer><div class="playing"><strong id="playing">Choisis un morceau</strong><span id="artist"></span><button id="open-lyrics" type="button" disabled>Paroles</button></div>
+  <div class="player">
+    <div class="transport"><button id="shuffle" aria-label="Lecture aléatoire" aria-pressed="false">⤨</button><button id="prev" aria-label="Morceau précédent">⏮</button><button id="play" aria-label="Lecture">▶</button><button id="next" aria-label="Morceau suivant">⏭</button><button id="repeat" aria-label="Répétition" aria-pressed="false">↻</button></div>
+    <div class="timeline"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="1" value="0" step="0.1" aria-label="Position dans le morceau" disabled><span id="duration">0:00</span></div>
+    <audio id="audio" preload="metadata" playsinline></audio>
+    <audio id="audio-spare" preload="metadata" playsinline></audio>
+  </div>
+  <div class="player-end">Volume <input id="volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume"></div>
+</footer>
+<dialog id="settings-dialog"><div class="install-heading"><h2>Paramètres</h2><button id="close-settings">×</button></div><h3>Lecture</h3><p><label><input id="volume-leveling" type="checkbox" role="switch"> Volume plus régulier</label><br><small>Atténue les passages les plus forts sur les deux lecteurs.</small></p><label>Volume <input id="settings-volume" type="range" min="0" max="1" step="0.01"></label><p><label><input id="autoplay" type="checkbox"> Enchaîner les titres automatiquement</label></p><p><label for="crossfade">Fondu entre les morceaux</label> <input id="crossfade" type="range" min="0" max="8" value="0" step="1"> <output id="crossfade-value" for="crossfade">Désactivé</output></p><section class="preference-card" aria-labelledby="eq-heading">
+  <div class="preference-head"><h4 id="eq-heading">Égaliseur</h4><label><input id="eq-enabled" type="checkbox" role="switch"> Activé</label></div>
+  <div class="preference-head"><label>Préréglage <select id="eq-preset"></select></label><button id="eq-reset" type="button">Réinitialiser</button></div>
+  <canvas id="eq-graph" width="640" height="160" aria-hidden="true"></canvas>
+  <div id="eq-bands"></div><p id="eq-status" role="status"></p>
+</section><h3>Apparence</h3><section class="preference-card" aria-labelledby="zoom-heading">
+  <div class="preference-head"><h4 id="zoom-heading">Zoom de l’interface</h4><button id="zoom-reset" type="button">Réinitialiser</button></div>
+  <p>Choisis la taille des textes et des commandes.</p>
+  <div id="zoom-options" role="group" aria-labelledby="zoom-heading"></div>
+</section><p><label><input id="accent-enabled" type="checkbox" role="switch" checked> Utiliser une couleur d’accent</label></p><label>Couleur d’accent <select id="accent"><option value="#1ed760">Vert</option><option value="#91e7fb">Bleu</option><option value="#c4a0ff">Violet</option></select></label><p><label>Thème <select id="theme"><option value="dark">Sombre</option><option value="light">Clair</option></select></label></p><p><label><input id="motion" type="checkbox"> Animations</label></p><section class="local-server-controls"><h3>Bibliothèque du serveur</h3><button id="refresh-library">Analyser les nouveaux morceaux</button></section><h3>Stockage et confidentialité</h3><p id="storage-info"></p><p>Les fichiers importés et les téléchargements sont stockés dans ce navigateur. <span class="local-server-controls">Les playlists du serveur, ses favoris et son historique sont stockés dans SQLite.</span></p><button id="clear-history">Effacer l’historique</button><p class="local-server-controls"><button id="backup">Sauvegarder la base SQLite</button></p><h3>Application</h3><p id="app-version">Spicify V5.45 · Serveur local</p><button id="settings-install">Instructions d’installation</button> <section class="local-server-controls"><h3>Profils locaux</h3><p><label>Profil <select id="profile-select"></select></label> <button id="new-profile">Créer un profil</button></p><p>Les profils partagent la musique. Chacun garde ses playlists, ses favoris et son historique. Toute personne utilisant ce PC peut choisir un profil.</p></section></dialog><section id="login-gate" class="login-gate" aria-label="Connexion privée">
+  <div class="login-card"><img src="./spicify-black-192.png" alt="" width="64" height="64"><h1>Spicify</h1><p id="login-error" role="status">Ouverture de la bibliothèque…</p><button id="offline-entry" type="button" hidden>Ouvrir les morceaux stockés sur cet appareil</button></div>
+</section>
+
+<dialog id="queue-dialog"><h2>File d’attente</h2><ol id="queue-items"></ol><button id="queue-close">Fermer</button></dialog>
+<dialog id="playlist-import-dialog"><form id="playlist-import-form"><h2>Importer une playlist</h2><p>Choisis un fichier M3U, M3U8 ou Playlist*.json de ton export Spotify. Spicify retrouve les titres déjà présents dans ta bibliothèque serveur.</p><p><label>Fichier de playlist <input id="playlist-file" type="file" accept=".m3u,.m3u8,.json" required></label></p><p id="playlist-import-status" role="status"></p><button type="submit">Importer</button> <button id="close-playlist-import" type="button">Fermer</button></form></dialog>
+<dialog id="player-stage" aria-labelledby="stage-title">
+  <button id="stage-close" aria-label="Quitter le plein écran">×</button>
+  <div class="stage-content">
+    <img id="stage-cover" src="./spicify-black-512.png" alt="">
+    <h2 id="stage-title">Choisis un morceau</h2>
+    <p id="stage-artist"></p>
+    <div id="lyrics-stage"></div>
+    <div class="transport">
+      <button id="stage-prev" aria-label="Morceau précédent">⏮</button>
+      <button id="stage-play" aria-label="Lecture">▶</button>
+      <button id="stage-next" aria-label="Morceau suivant">⏭</button>
+    </div>
+    <input id="stage-seek" type="range" min="0" max="1" value="0" step="0.1" aria-label="Position dans le morceau" disabled>
+    <output id="stage-time">0:00 / 0:00</output>
+  </div>
+</dialog>
+<dialog id="recap" aria-labelledby="recap-title">
+  <div class="install-heading"><h2 id="recap-title">Récap d’écoute</h2><form method="dialog"><button aria-label="Fermer le récap">×</button></form></div>
+  <label for="recap-period">Période</label>
+  <select id="recap-period"><option value="week">Cette semaine</option><option value="month">Ce mois</option><option value="year">Cette année</option></select>
+  <p id="recap-dates"></p>
+  <p class="recap-total"><strong id="recap-time">0 min</strong><span>Temps d’écoute</span></p>
+  <p id="recap-status" role="status"></p>
+  <div class="recap-rankings">
+    <section><h3>Top artistes</h3><ol id="recap-artists"></ol></section>
+    <section><h3>Titres les plus joués</h3><ol id="recap-tracks"></ol></section>
+  </div>
+</dialog>
+<dialog id="playlist-destination" aria-labelledby="playlist-destination-title">
+  <div class="install-heading"><h2 id="playlist-destination-title">Ajouter à une playlist</h2><form method="dialog"><button aria-label="Fermer">×</button></form></div>
+  <p id="playlist-destination-track"></p>
+  <div id="playlist-destination-list"></div>
+  <button id="playlist-destination-new" type="button">＋ Créer une playlist</button>
+  <p id="playlist-destination-status" role="status"></p>
+</dialog>
+<dialog id="playlist-picker" aria-labelledby="playlist-picker-title">
+  <div class="install-heading"><h2 id="playlist-picker-title">Ajouter des titres</h2><form method="dialog"><button aria-label="Fermer">×</button></form></div>
+  <label id="playlist-name-label" hidden>Nom de la playlist <input id="playlist-name" maxlength="80"></label>
+  <input id="playlist-picker-search" type="search" placeholder="Rechercher un titre" aria-label="Rechercher dans les morceaux à ajouter">
+  <div id="playlist-picker-list"></div>
+  <p id="playlist-picker-status" role="status"></p><button id="playlist-picker-save">Ajouter la sélection</button>
+</dialog>
+<dialog id="lyrics-dialog" aria-label="Paroles"><div class="install-heading"><div class="lyrics-track-heading"><img id="lyrics-cover" alt=""><div><strong id="lyrics-dialog-title"></strong><p id="lyrics-dialog-artist"></p></div></div><form method="dialog"><button aria-label="Fermer">×</button></form></div><div id="lyrics-mobile"></div></dialog>
+</body></html>
